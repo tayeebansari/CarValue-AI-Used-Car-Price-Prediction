@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>What is your used car worth?</h1>
+  <p>A Random Forest model trained on real Indian used-car sales records estimates a resale price in rupees from your car’s details.</p>
+  <a class="btn" href="{{ url_for('predict') }}">Predict car price</a>
+  <div class="road" aria-hidden="true"></div>
+</section>
+<h2>Features</h2>
+<div class="grid">
+  <article class="card"><h3>Instant estimate</h3><p>Enter the details and see a price in INR.</p></article>
+  <article class="card"><h3>Open results</h3><p>The dashboard shows how far off the model is on cars it never saw.</p></article>
+  <article class="card"><h3>Downloadable report</h3><p>Save your inputs and estimate as a text file.</p></article>
+</div>
+<h2>How it works</h2>
+<ol class="grid">
+  <li class="card">Choose the brand, model and year, then add price, distance and ownership.</li>
+  <li class="card">The app checks each value against the range the model learned from.</li>
+  <li class="card">The saved model returns an estimate.</li>
+</ol>
+<h2>The machine learning</h2>
+<p>A Random Forest averages the answers of 300 decision trees, each trained on a random sample of the records. Categories such as fuel type are one-hot encoded inside a Scikit-learn pipeline.</p>
+{% endblock %}

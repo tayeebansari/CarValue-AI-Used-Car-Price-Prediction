@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Predict price | CarValue AI{% endblock %}
+{% macro error(name) %}{% if errors[name] %}<small class="error" id="{{ name }}-error">{{ errors[name] }}</small>{% endif %}{% endmacro %}
+{% macro select(name, items, names={}) %}
+<div><label for="{{ name }}">{{ labels[name] }}</label>
+<select id="{{ name }}" name="{{ name }}" required {% if errors[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+<option value="">Select</option>
+{% for item in items %}<option value="{{ item }}" {% if form.get(name) == item|string %}selected{% endif %}>{{ names.get(item, item) }}</option>{% endfor %}
+</select>{{ error(name) }}</div>
+{% endmacro %}
+{% macro number(name, step) %}
+<div><label for="{{ name }}">{{ labels[name] }}</label>
+<input id="{{ name }}" name="{{ name }}" type="number" required step="{{ step }}" min="{{ 0 if name == 'km_driven' else options.ranges[name][0] }}" max="{{ options.ranges[name][1] }}" value="{{ form.get(name, '') }}" {% if errors[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>{{ error(name) }}</div>
+{% endmacro %}
+{% block content %}
+<h1>Predict your car’s price</h1>
+{% if errors %}<p class="error" role="alert">Fix the highlighted fields and try again.</p>{% endif %}
+<form id="form" class="card grid two" method="post" action="{{ url_for('predict') }}">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  {{ select('brand', options.cars.keys()|list) }}
+  <div><label for="model">Model</label>
+    <select id="model" name="model" required><option value="">Select</option>
+    {% for brand, cars in options.cars.items() %}{% for car, spec in cars.items() %}<option value="{{ car }}" data-brand="{{ brand }}" data-spec="{{ spec|tojson|forceescape }}" {% if form.get('brand') == brand and form.get('model') == car %}selected{% endif %}>{{ car }}</option>{% endfor %}{% endfor %}
+    </select>{{ error('model') }}</div>
+  {{ number('year', 1) }}
+  {{ number('km_driven', 1) }}
+  {{ select('fuel', options.fuel) }}
+  {{ select('transmission', options.transmission) }}
+  {{ select('seller_type', options.seller_type) }}
+  {{ select('owner', options.owner) }}
+  {{ number('mileage', 'any') }}
+  {{ number('engine', 'any') }}
+  {{ number('max_power', 'any') }}
+  {{ number('seats', 'any') }}
+  <p class="wide">Choosing a model fills mileage, engine, power and seats with typical values. Change them to match your variant.</p>
+  <div class="actions">
+    <button class="btn" id="submit">Predict price</button>
+    <button class="btn ghost" type="button" id="clear">Clear form</button>
+    <span id="loading" role="status" hidden>Calculating estimate…</span>
+  </div>
+</form>
+{% endblock %}

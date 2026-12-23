@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | CarValue AI{% endblock %}
+{% block content %}
+{% if car %}
+<h1 data-reset="{{ url_for('reset') }}">Your {{ values.brand }} {{ values.model }}</h1>
+<p><a class="btn" href="{{ url_for('result') }}">Back to my result</a></p>
+<div class="grid four">
+{% for name, value in [('Your estimate', car.price), ('Median listing', car.median), ('Lowest listing', car.low), ('Highest listing', car.high)] %}
+<article class="card"><h3>{{ name }}</h3><p class="stat">{{ value|inr }}</p></article>{% endfor %}
+</div>
+<p>Based on {{ car.count }} listings of this model. <a href="{{ url_for('download_report') }}">Download report</a></p>
+<div class="grid two">
+<figure class="card"><figcaption>Estimate if the manufacturing year changes</figcaption><canvas id="years"></canvas></figure>
+<figure class="card"><figcaption>Estimate if the distance driven changes</figcaption><canvas id="km"></canvas></figure>
+<figure class="card wide"><figcaption>Your car among real listings of this model</figcaption><canvas id="listings"></canvas></figure>
+</div>
+<div class="card scroll"><h3>Closest listings</h3><table><tr><th>Year</th><th>Km</th><th>Fuel</th><th>Gearbox</th><th>Price</th></tr>
+{% for r in car.closest %}<tr><td>{{ r.year }}</td><td>{{ r.km_driven }}</td><td>{{ r.fuel }}</td><td>{{ r.transmission }}</td><td>{{ r.selling_price|inr }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="card">Make a <a href="{{ url_for('predict') }}">price prediction</a> to see charts for your car.</p>{% endif %}
+<h2>Model performance</h2>
+{% if not m %}<p class="card" role="alert">Evaluation data is unavailable. Run python train_model.py.</p>
+{% else %}
+<p>Measured on {{ m.test_rows }} test cars after training on {{ m.train_rows }}. Prices are in rupees. For luxury brands ({{ m.luxury_test_rows }} test cars) the average error is {{ m.luxury_mae|inr }}.</p>
+<div class="grid four">
+  {% for name, value in [('Mean absolute error', m.mae), ('Mean squared error (₹²)', m.mse), ('Root mean squared error', m.rmse), ('R² score', m.r2)] %}
+  <article class="card"><h3>{{ name }}</h3><p class="stat">{{ value|inr if 'absolute' in name or 'Root' in name else ('%.3e'|format(value) if 'squared' in name else '%.3f'|format(value)) }}</p></article>{% endfor %}
+</div>
+<p>5-fold cross-validation R² on the training data: {{ '%.3f'|format(m.cv_r2_mean) }} ± {{ '%.3f'|format(m.cv_r2_std) }}.</p>
+<div class="grid two">
+  <figure class="card"><figcaption>Actual vs predicted price</figcaption><canvas id="scatter"></canvas></figure>
+  <figure class="card"><figcaption>Prediction error (predicted minus actual)</figcaption><canvas id="errors"></canvas></figure>
+  <figure class="card wide"><figcaption>Feature importance (drop in R² when shuffled)</figcaption><canvas id="importance"></canvas></figure>
+</div>
+<p id="chart-error" role="alert" hidden>Charts need an internet connection to load Chart.js.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if m %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<div id="chart-data" hidden
+  data-metrics="{{ {'actual': m.actual, 'predicted': m.predicted, 'importance': m.importance}|tojson|forceescape }}"
+  data-car="{{ (car.charts if car else none)|tojson|forceescape }}"></div>
+<script>
+  const chartData = document.getElementById("chart-data").dataset;
+  window.METRICS = JSON.parse(chartData.metrics);
+  window.CAR = JSON.parse(chartData.car);
+</script>
+{% endif %}{% endblock %}

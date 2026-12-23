@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Your estimate | CarValue AI{% endblock %}
+{% block content %}
+<section class="card result" data-reset="{{ url_for('reset') }}">
+  <h1>Estimated resale price</h1>
+  <p class="price">{{ car.price|inr }}</p>
+  <p>This is an estimate. On held-out test cars the model was off by {{ mae|inr }} on average, and some errors were much larger. The data covers cars up to 2020, so today’s market price may differ.</p>
+  {% if car.count < 30 %}<p class="error">Only {{ car.count }} listings of this model are in the data, so treat the estimate with extra caution.</p>{% endif %}
+  <dl>{% for label, value in details %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+  <a class="btn" href="{{ url_for('dashboard') }}">See dashboard for this car</a>
+  <a class="btn ghost" href="{{ url_for('download_report') }}">Download report</a>
+  <a class="btn ghost" href="{{ url_for('predict') }}">Predict another car</a>
+</section>
+{% endblock %}

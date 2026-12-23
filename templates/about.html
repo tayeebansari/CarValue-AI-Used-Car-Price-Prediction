@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}About | CarValue AI{% endblock %}
+{% block content %}
+<h1>About the project</h1>
+<h2>Overview and problem</h2><p>Sellers and buyers of used cars often struggle to judge a fair price. This project learns price patterns from past listings.</p>
+<h2>Objectives</h2><ul><li>Clean a real dataset.</li><li>Train and honestly evaluate a regression model.</li><li>Serve estimates through a web app.</li></ul>
+<h2>Algorithm</h2><p>Each decision tree splits the data with yes/no questions. A Random Forest trains many trees on random samples and averages them, which is more stable than one tree.</p>
+<h2>Dataset</h2><p>CarDekho used-car listings (Car details v3.csv), 8,128 rows. Exact duplicates are removed, missing specifications are filled with training-data medians, and selling_price (rupees) is the target.</p>
+<h2>Technology</h2><p>HTML, CSS, JavaScript, Flask, Pandas, NumPy, Scikit-learn, Joblib, Chart.js and Pytest.</p>
+<h2>Evaluation</h2><p>80% of rows train the model and 20% test it (random_state=42). We report MAE, MSE, RMSE, R² and 5-fold cross-validation. Preprocessing is fitted on training data only.</p>
+<h2>Limitations</h2><ul><li>Old listings (cars up to 2020); luxury cars are few.</li><li>No city, condition, accident history or exact variant.</li><li>Rare models and expensive cars are poorly represented.</li><li>Not validated against current market prices.</li></ul>
+{% endblock %}

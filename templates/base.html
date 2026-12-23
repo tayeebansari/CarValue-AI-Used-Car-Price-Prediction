@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CarValue AI{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="{{ url_for('home') }}">CarValue AI</a>
+  <button id="theme" class="switch" type="button" role="switch" aria-checked="false" aria-label="Light theme"><span></span></button>
+  <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+  <nav id="links">
+    {% for endpoint, name in [('home','Home'),('predict','Predict'),('dashboard','Dashboard'),('about','About')] %}
+    <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+    {% if session.car %}<a href="{{ url_for('result') }}" {% if request.endpoint == 'result' %}aria-current="page"{% endif %}>My result</a>{% endif %}
+  </nav>
+</header>
+<main>
+{% block content %}<section class="card"><h1>We couldn’t complete that</h1><p role="alert">{{ error }}</p><a class="btn" href="{{ url_for('home') }}">Go to homepage</a></section>{% endblock %}
+</main>
+<footer>CarValue AI, a college machine learning project. Prices are estimates, not market quotations.</footer>
+{% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
